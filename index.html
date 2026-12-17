@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>Scout Mister</title>
+<style>
+  :root {
+    --bg: #0b0f14; --card: #151c25; --line: #263241; --text: #f5f7fa; --muted: #9aa8b8;
+    --green: #10b981; --blue: #0ea5e9; --amber: #f59e0b; --red: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    background: var(--bg); color: var(--text);
+    font: 18px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    max-width: 520px; margin-inline: auto;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  h1 { font-size: 1.5rem; margin: 0; letter-spacing: .02em; }
+  .badge { padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: #374151; }
+  .badge.connected { background: var(--green); color: #04140e; }
+  .badge.connecting { background: var(--amber); color: #1a1203; }
+  .badge.lost { background: var(--red); }
+  .banner { background: #3b2a06; border: 1px solid var(--amber); color: #fde68a; padding: 12px; border-radius: 12px; font-size: .9rem; margin-bottom: 12px; }
+  button { font: inherit; color: inherit; border: 0; border-radius: 16px; cursor: pointer; touch-action: manipulation; }
+  button:active { transform: scale(.98); }
+  button:disabled { opacity: .45; }
+  .btn { width: 100%; padding: 18px; font-weight: 800; font-size: 1.15rem; background: var(--blue); color: #021017; }
+  .btn.disconnect { background: #374151; color: var(--text); }
+  .btn.reconnect { background: var(--red); color: #fff; }
+  #controls { margin-top: 16px; }
+  #controls.disabled { opacity: .4; pointer-events: none; }
+  .master {
+    width: 100%; aspect-ratio: 1.6; margin: 0 0 14px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 6px; border: 4px solid var(--line);
+    background: var(--card); font-size: 2.4rem; font-weight: 900;
+  }
+  .master small { font-size: 1rem; font-weight: 600; color: var(--muted); }
+  .master.spraying { background: #064e3b; border-color: var(--green); animation: pulse 1.4s ease-in-out infinite; }
+  .master.paused { background: #0c2f45; border-color: var(--blue); }
+  .master.boost { background: #4a2d03; border-color: var(--amber); animation: pulse .6s ease-in-out infinite; }
+  .master.spraying small, .master.paused small, .master.boost small { color: #e5e7eb; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 10px rgba(255,255,255,.06); } }
+  .timers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .timer { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
+  .timer label { display: block; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .timer b { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+  .boost-btn { background: var(--amber); color: #1a1203; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .switch { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 1.2rem; padding: 4px 0 10px; }
+  .switch input { width: 64px; height: 36px; appearance: none; background: #374151; border-radius: 999px; position: relative; transition: background .2s; }
+  .switch input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: left .2s; }
+  .switch input:checked { background: var(--green); }
+  .switch input:checked::after { left: 32px; }
+  .setting { padding: 12px 0; border-top: 1px solid var(--line); }
+  .setting .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .setting .head span { color: var(--muted); }
+  .setting output { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+  .stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; align-items: center; }
+  .stepper button { height: 52px; background: #263241; font-size: 1.6rem; font-weight: 800; }
+  input[type=range] { width: 100%; height: 40px; accent-color: var(--green); }
+  #log { color: var(--muted); font-size: .85rem; min-height: 1.2em; margin-top: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+<div id="secureNote" class="banner" hidden></div>
+
+<header>
+  <h1>Scout Mister</h1>
+  <span id="badge" class="badge">Disconnected</span>
+</header>
+
+<button id="connectBtn" class="btn">Connect</button>
+
+<main id="controls" class="disabled">
+  <button id="master" class="master">
+    <span id="masterLabel">MIST OFF</span>
+    <small id="masterSub">Tap to start</small>
+  </button>
+
+  <div class="timers">
+    <div class="timer"><label id="phaseLabel">Phase</label><b id="phaseTime">--:--</b></div>
+    <div class="timer"><label>Auto-off</label><b id="autoTime">--:--</b></div>
+  </div>
+
+  <button id="boostBtn" class="btn boost-btn">30s BOOST</button>
+
+  <section class="card">
+    <label class="switch">Pulse Mode <input type="checkbox" id="pulseToggle"></label>
+
+    <div class="setting" data-key="s" data-cmd="SPRAY" data-unit="s">
+      <div class="head"><span>Spray duration</span><output>15 s</output></div>
+      <div class="stepper"><button data-step="-1">&minus;</button><input type="range" min="5" max="60" step="1" value="15"><button data-step="1">+</button></div>
+    </div>
+
+    <div class="setting" data-key="z" data-cmd="PAUSE" data-unit="s">
+      <div class="head"><span>Pause duration</span><output>45 s</output></div>
+      <div class="stepper"><button data-step="-5">&minus;</button><input type="range" min="10" max="180" step="5" value="45"><button data-step="5">+</button></div>
+    </div>
+
+    <div class="setting" data-key="a" data-cmd="AUTO" data-unit="min">
+      <div class="head"><span>Auto-shutoff</span><output>15 min</output></div>
+      <div class="stepper"><button data-step="-1">&minus;</button><input type="range" min="5" max="60" step="1" value="15"><button data-step="1">+</button></div>
+    </div>
+  </section>
+
+  <p id="log"></p>
+</main>
+
+<script>
+const SERVICE_UUID = '6e1a0001-5c3b-4f7e-9d2a-3a1b5c7d9e01';
+const CHAR_UUID    = '6e1a0002-5c3b-4f7e-9d2a-3a1b5c7d9e01';
+
+const $ = id => document.getElementById(id);
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+let device = null;
+let ch = null;
+let state = null;      // last state from the controller
+let stateAt = 0;       // performance.now() when state arrived, for local countdown
+let pulsePref = localStorage.getItem('pulsePref') === '1';
+const editing = new Set();  // settings the user is mid-edit on; don't overwrite from notify
+
+// ---------- Secure-context check ----------
+if (!window.isSecureContext) {
+  showNote('Web Bluetooth needs a secure page. Open this over https:// (e.g. GitHub Pages) or http://localhost — not file:// or a LAN IP.');
+} else if (!navigator.bluetooth) {
+  showNote('Web Bluetooth is not available in this browser. Use Chrome on Android with Bluetooth and Location turned on.');
+}
+function showNote(text) {
+  const n = $('secureNote');
+  n.textContent = text;
+  n.hidden = false;
+  $('connectBtn').disabled = true;
+}
+
+// ---------- Sequential GATT queue ----------
+let gattQueue = Promise.resolve();
+function enqueue(op) {
+  const p = gattQueue.then(op);
+  gattQueue = p.catch(() => {});
+  return p;
+}
+
+function send(cmd) {
+  if (!ch) return Promise.resolve();
+  return enqueue(() => ch.writeValueWithResponse(enc.encode(cmd)))
+    .catch(e => log('Send failed: ' + e.message));
+}
+
+// ---------- Connection ----------
+$('connectBtn').addEventListener('click', () => {
+  if (device && device.gatt.connected) device.gatt.disconnect();
+  else connect();
+});
+
+async function connect() {
+  try {
+    if (!device) {
+      device = await navigator.bluetooth.requestDevice({
+        filters: [{ services: [SERVICE_UUID] }, { name: 'Scout-Mister' }],
+        optionalServices: [SERVICE_UUID]
+      });
+      device.addEventListener('gattserverdisconnected', onDisconnected);
+    }
+    setConn('connecting');
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE_UUID);
+    ch = await service.getCharacteristic(CHAR_UUID);
+    ch.addEventListener('characteristicvaluechanged', onNotify);
+    await enqueue(() => ch.startNotifications());
+    const v = await enqueue(() => ch.readValue());
+    applyState(v);
+    setConn('connected');
+    log('');
+  } catch (e) {
+    ch = null;
+    if (e.name === 'NotFoundError') { setConn(device ? 'lost' : 'off'); return; }  // chooser cancelled
+    log(e.message);
+    setConn(device ? 'lost' : 'off');
+  }
+}
+
+function onDisconnected() {
+  ch = null;
+  setConn('lost');
+}
+
+function setConn(s) {
+  const badge = $('badge'), btn = $('connectBtn');
+  badge.className = 'badge ' + (s === 'off' ? '' : s);
+  btn.className = 'btn';
+  btn.disabled = false;
+  if (s === 'connected') {
+    badge.textContent = 'Connected';
+    btn.textContent = 'Disconnect';
+    btn.classList.add('disconnect');
+  } else if (s === 'connecting') {
+    badge.textContent = 'Connecting…';
+    btn.textContent = 'Connecting…';
+    btn.disabled = true;
+  } else if (s === 'lost') {
+    badge.textContent = 'Disconnected';
+    btn.textContent = 'Reconnect';
+    btn.classList.add('reconnect');
+  } else {
+    badge.textContent = 'Disconnected';
+    btn.textContent = 'Connect';
+  }
+  $('controls').classList.toggle('disabled', s !== 'connected');
+}
+
+// ---------- State ----------
+function onNotify(e) { applyState(e.target.value); }
+
+function applyState(dataView) {
+  try {
+    state = JSON.parse(dec.decode(dataView));
+  } catch (e) {
+    log('Bad state from controller');
+    return;
+  }
+  stateAt = performance.now();
+  if (state.m === 'ON') pulsePref = false;
+  if (state.m === 'PULSE') pulsePref = true;
+  localStorage.setItem('pulsePref', pulsePref ? '1' : '0');
+  render();
+}
+
+function render() {
+  if (!state) return;
+  const master = $('master');
+  let cls = '', label = 'MIST OFF', sub = 'Tap to start ' + (pulsePref ? 'pulse' : 'continuous');
+  if (state.m === 'BOOST') { cls = 'boost'; label = 'BOOST'; sub = 'Tap to stop'; }
+  else if (state.m === 'PULSE' && state.p) { cls = 'spraying'; label = 'SPRAYING'; sub = 'Pulse mode · tap to stop'; }
+  else if (state.m === 'PULSE') { cls = 'paused'; label = 'PAUSED'; sub = 'Pulse rest · tap to stop'; }
+  else if (state.m === 'ON') { cls = 'spraying'; label = 'MIST ON'; sub = 'Continuous · tap to stop'; }
+  master.className = 'master ' + cls;
+  $('masterLabel').textContent = label;
+  $('masterSub').textContent = sub;
+
+  $('phaseLabel').textContent = state.m === 'BOOST' ? 'Boost' : state.m === 'PULSE' ? (state.p ? 'Spray' : 'Pause') : 'Phase';
+  $('pulseToggle').checked = pulsePref;
+
+  document.querySelectorAll('.setting').forEach(el => {
+    if (!editing.has(el.dataset.key)) setSettingUI(el, state[el.dataset.key]);
+  });
+  tick();
+}
+
+function fmt(sec) {
+  if (sec == null || sec < 0) return '--:--';
+  sec = Math.max(0, Math.round(sec));
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function tick() {
+  if (!state) return;
+  const elapsed = (performance.now() - stateAt) / 1000;
+  $('phaseTime').textContent = state.r >= 0 ? fmt(state.r - elapsed) : '--:--';
+  $('autoTime').textContent = state.t >= 0 ? fmt(state.t - elapsed) : '--:--';
+}
+setInterval(tick, 250);
+
+// ---------- Controls ----------
+$('master').addEventListener('click', () => {
+  if (!state || state.m === 'OFF') send(pulsePref ? 'PULSE' : 'ON');
+  else send('OFF');
+});
+
+$('boostBtn').addEventListener('click', () => send('BOOST'));
+
+$('pulseToggle').addEventListener('change', e => {
+  pulsePref = e.target.checked;
+  localStorage.setItem('pulsePref', pulsePref ? '1' : '0');
+  if (state && (state.m === 'ON' || state.m === 'PULSE')) send(pulsePref ? 'PULSE' : 'ON');
+  else render();
+});
+
+function setSettingUI(el, value) {
+  if (value == null) return;
+  el.querySelector('input').value = value;
+  el.querySelector('output').textContent = value + ' ' + el.dataset.unit;
+}
+
+// Debounce per setting so dragging a slider sends one write, not dozens
+const sendTimers = {};
+function scheduleSetting(el) {
+  const key = el.dataset.key;
+  editing.add(key);
+  clearTimeout(sendTimers[key]);
+  sendTimers[key] = setTimeout(() => {
+    const value = el.querySelector('input').value;
+    send(el.dataset.cmd + ':' + value).finally(() => editing.delete(key));
+  }, 300);
+}
+
+document.querySelectorAll('.setting').forEach(el => {
+  const range = el.querySelector('input');
+  range.addEventListener('input', () => {
+    el.querySelector('output').textContent = range.value + ' ' + el.dataset.unit;
+    scheduleSetting(el);
+  });
+  el.querySelectorAll('button[data-step]').forEach(b => b.addEventListener('click', () => {
+    const step = Number(b.dataset.step);
+    const v = Math.min(Number(range.max), Math.max(Number(range.min), Number(range.value) + step));
+    range.value = v;
+    el.querySelector('output').textContent = v + ' ' + el.dataset.unit;
+    scheduleSetting(el);
+  }));
+});
+
+function log(msg) { $('log').textContent = msg; }
+</script>
+</body>
+</html>
