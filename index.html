@@ -17,21 +17,26 @@
     font: 18px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     max-width: 520px; margin-inline: auto;
   }
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-  h1 { font-size: 1.5rem; margin: 0; letter-spacing: .02em; }
+  header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  h1 { font-size: 1.5rem; margin: 0; letter-spacing: .02em; flex: 1; }
+  h2 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   .badge { padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: #374151; }
   .badge.connected { background: var(--green); color: #04140e; }
   .badge.connecting { background: var(--amber); color: #1a1203; }
   .badge.lost { background: var(--red); }
+  .icon-btn { width: 48px; height: 48px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); font-size: 1.5rem; }
+  .icon-btn.active { background: var(--blue); color: #021017; }
   .banner { background: #3b2a06; border: 1px solid var(--amber); color: #fde68a; padding: 12px; border-radius: 12px; font-size: .9rem; margin-bottom: 12px; }
   button { font: inherit; color: inherit; border: 0; border-radius: 16px; cursor: pointer; touch-action: manipulation; }
   button:active { transform: scale(.98); }
   button:disabled { opacity: .45; }
   .btn { width: 100%; padding: 18px; font-weight: 800; font-size: 1.15rem; background: var(--blue); color: #021017; }
-  .btn.disconnect { background: #374151; color: var(--text); }
-  .btn.reconnect { background: var(--red); color: #fff; }
-  #controls { margin-top: 16px; }
-  #controls.disabled { opacity: .4; pointer-events: none; }
+  .btn.small { padding: 14px; font-size: 1rem; }
+  .btn.grey, .btn.disconnect { background: #374151; color: var(--text); }
+  .btn.reconnect, .btn.danger { background: var(--red); color: #fff; }
+  .btn.ok { background: var(--green); color: #04140e; }
+  .disabled { opacity: .4; pointer-events: none; }
+  #controls, #admin { margin-top: 16px; }
   .master {
     width: 100%; aspect-ratio: 1.6; margin: 0 0 14px; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 6px; border: 4px solid var(--line);
@@ -47,21 +52,47 @@
   .timer { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: center; }
   .timer label { display: block; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
   .timer b { font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+  .tank { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 14px; }
+  .tank .row { display: flex; justify-content: space-between; font-size: .9rem; color: var(--muted); margin-bottom: 6px; }
+  .tank .bar { height: 12px; border-radius: 999px; background: #263241; overflow: hidden; }
+  .tank .fill { height: 100%; width: 100%; background: var(--blue); transition: width .4s; }
+  .tank.warn .fill { background: var(--amber); }
+  .tank.empty .fill { background: var(--red); }
+  .tank.empty .row b { color: var(--red); }
   .boost-btn { background: var(--amber); color: #1a1203; margin-bottom: 14px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
   .switch { display: flex; align-items: center; justify-content: space-between; font-weight: 800; font-size: 1.2rem; padding: 4px 0 10px; }
   .switch input { width: 64px; height: 36px; appearance: none; background: #374151; border-radius: 999px; position: relative; transition: background .2s; }
   .switch input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: left .2s; }
   .switch input:checked { background: var(--green); }
   .switch input:checked::after { left: 32px; }
   .setting { padding: 12px 0; border-top: 1px solid var(--line); }
+  .card > .setting:first-of-type { border-top: 0; padding-top: 4px; }
   .setting .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
   .setting .head span { color: var(--muted); }
   .setting output { font-weight: 800; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
   .stepper { display: grid; grid-template-columns: 56px 1fr 56px; gap: 10px; align-items: center; }
   .stepper button { height: 52px; background: #263241; font-size: 1.6rem; font-weight: 800; }
   input[type=range] { width: 100%; height: 40px; accent-color: var(--green); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .seg button { padding: 14px 0; background: #263241; font-weight: 800; }
+  .seg button.on { background: var(--green); color: #04140e; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 1rem; }
+  .kv span { color: var(--muted); }
+  .kv b { text-align: right; font-variant-numeric: tabular-nums; }
+  .field { display: flex; gap: 10px; margin-top: 12px; }
+  .field input {
+    flex: 1; min-width: 0; padding: 14px; font: inherit; color: var(--text);
+    background: #0b0f14; border: 1px solid var(--line); border-radius: 12px;
+  }
+  .field .btn { width: auto; padding: 14px 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .note { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+  .lock { text-align: center; }
+  .lock p { color: var(--muted); margin: 0 0 4px; }
+  #pinInput { text-align: center; font-size: 1.6rem; letter-spacing: .4em; }
   #log { color: var(--muted); font-size: .85rem; min-height: 1.2em; margin-top: 12px; text-align: center; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -69,12 +100,25 @@
 <div id="secureNote" class="banner" hidden></div>
 
 <header>
-  <h1>Scout Mister</h1>
+  <h1 id="title">Scout Mister</h1>
   <span id="badge" class="badge">Disconnected</span>
+  <button id="adminBtn" class="icon-btn" aria-label="Settings" disabled>&#9881;</button>
 </header>
 
 <button id="connectBtn" class="btn">Connect</button>
 
+<!-- PIN unlock -->
+<section id="lockCard" class="card lock" hidden>
+  <h2>Locked</h2>
+  <p>Enter the controller PIN to take control.</p>
+  <div class="field">
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="off">
+    <button id="unlockBtn" class="btn ok">Unlock</button>
+  </div>
+  <p id="pinMsg" class="note"></p>
+</section>
+
+<!-- Main controls -->
 <main id="controls" class="disabled">
   <button id="master" class="master">
     <span id="masterLabel">MIST OFF</span>
@@ -86,48 +130,140 @@
     <div class="timer"><label>Auto-off</label><b id="autoTime">--:--</b></div>
   </div>
 
+  <div id="tank" class="tank">
+    <div class="row"><span>Tank (estimated)</span><b id="tankText">--</b></div>
+    <div class="bar"><div id="tankFill" class="fill"></div></div>
+  </div>
+
   <button id="boostBtn" class="btn boost-btn">30s BOOST</button>
 
   <section class="card">
     <label class="switch">Pulse Mode <input type="checkbox" id="pulseToggle"></label>
 
-    <div class="setting" data-key="s" data-cmd="SPRAY" data-unit="s">
+    <div class="setting" data-key="s" data-cmd="SPRAY" data-unit="s" data-src="state">
       <div class="head"><span>Spray duration</span><output>15 s</output></div>
       <div class="stepper"><button data-step="-1">&minus;</button><input type="range" min="5" max="60" step="1" value="15"><button data-step="1">+</button></div>
     </div>
 
-    <div class="setting" data-key="z" data-cmd="PAUSE" data-unit="s">
+    <div class="setting" data-key="z" data-cmd="PAUSE" data-unit="s" data-src="state">
       <div class="head"><span>Pause duration</span><output>45 s</output></div>
       <div class="stepper"><button data-step="-5">&minus;</button><input type="range" min="10" max="180" step="5" value="45"><button data-step="5">+</button></div>
     </div>
 
-    <div class="setting" data-key="a" data-cmd="AUTO" data-unit="min">
+    <div class="setting" data-key="a" data-cmd="AUTO" data-unit="min" data-src="state">
       <div class="head"><span>Auto-shutoff</span><output>15 min</output></div>
       <div class="stepper"><button data-step="-1">&minus;</button><input type="range" min="5" max="60" step="1" value="15"><button data-step="1">+</button></div>
     </div>
   </section>
-
-  <p id="log"></p>
 </main>
 
+<!-- Admin / config -->
+<main id="admin" hidden>
+  <section class="card">
+    <h2>Device</h2>
+    <div class="kv">
+      <span>Name</span><b id="iName">--</b>
+      <span>Firmware</span><b id="iVer">--</b>
+      <span>Uptime</span><b id="iUp">--</b>
+      <span>Signal</span><b id="iRssi">--</b>
+    </div>
+    <div class="field">
+      <input id="nameInput" maxlength="20" placeholder="New device name">
+      <button id="nameBtn" class="btn small">Rename</button>
+    </div>
+    <p class="note">Letters, numbers, space, - and _. The new name shows after a reboot.</p>
+    <div class="grid2">
+      <button id="refreshBtn" class="btn small grey">Refresh</button>
+      <button id="rebootBtn" class="btn small danger">Reboot</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Timings</h2>
+    <div class="setting" data-key="bl" data-cmd="BOOSTLEN" data-unit="s" data-src="info">
+      <div class="head"><span>Boost length</span><output>30 s</output></div>
+      <div class="stepper"><button data-step="-5">&minus;</button><input type="range" min="10" max="120" step="5" value="30"><button data-step="5">+</button></div>
+    </div>
+    <div class="setting">
+      <div class="head"><span>Physical button starts</span></div>
+      <div id="btnSeg" class="seg">
+        <button data-v="ON">ON</button><button data-v="PULSE">PULSE</button><button data-v="BOOST">BOOST</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Water</h2>
+    <div class="setting" data-key="nz" data-cmd="NOZZLES" data-unit="" data-src="info">
+      <div class="head"><span>Nozzles</span><output>8</output></div>
+      <div class="stepper"><button data-step="-1">&minus;</button><input type="range" min="1" max="20" step="1" value="8"><button data-step="1">+</button></div>
+    </div>
+    <div class="setting" data-key="lph" data-cmd="LPH" data-unit="L/h" data-src="info">
+      <div class="head"><span>Flow per nozzle</span><output>8.0 L/h</output></div>
+      <div class="stepper"><button data-step="-0.5">&minus;</button><input type="range" min="1" max="30" step="0.5" value="8"><button data-step="0.5">+</button></div>
+    </div>
+    <div class="setting" data-key="tk" data-cmd="TANK" data-unit="L" data-src="info">
+      <div class="head"><span>Tank size</span><output>20 L</output></div>
+      <div class="stepper"><button data-step="-5">&minus;</button><input type="range" min="5" max="200" step="5" value="20"><button data-step="5">+</button></div>
+    </div>
+    <div class="kv" style="margin-top:8px">
+      <span>Used since refill</span><b id="iTankUsed">--</b>
+      <span>Spray time since refill</span><b id="iTankTime">--</b>
+      <span>Full tank lasts</span><b id="iTankLife">--</b>
+    </div>
+    <div class="grid2">
+      <button id="refillBtn" class="btn small ok">Tank refilled</button>
+      <button id="resetStatsBtn" class="btn small grey">Reset run hours</button>
+    </div>
+    <div class="kv" style="margin-top:12px">
+      <span>Total pump run time</span><b id="iTotal">--</b>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Security</h2>
+    <p class="note" id="pinStatus" style="margin-top:0">--</p>
+    <div class="field">
+      <input id="newPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="New 4-8 digit PIN" autocomplete="off">
+      <button id="setPinBtn" class="btn small">Set PIN</button>
+    </div>
+    <button id="clearPinBtn" class="btn small grey" style="margin-top:10px">Remove PIN</button>
+    <p class="note">The physical button always works, PIN or not.</p>
+  </section>
+
+  <section class="card">
+    <h2>Reset</h2>
+    <button id="defaultsBtn" class="btn small danger">Restore default settings</button>
+    <p class="note">Resets timings and water settings. Keeps PIN, name and run hours.</p>
+  </section>
+</main>
+
+<p id="log"></p>
+
 <script>
-const SERVICE_UUID = '6e1a0001-5c3b-4f7e-9d2a-3a1b5c7d9e01';
-const CHAR_UUID    = '6e1a0002-5c3b-4f7e-9d2a-3a1b5c7d9e01';
+const SERVICE_UUID    = '6e1a0001-5c3b-4f7e-9d2a-3a1b5c7d9e01';
+const STATE_CHAR_UUID = '6e1a0002-5c3b-4f7e-9d2a-3a1b5c7d9e01';
+const INFO_CHAR_UUID  = '6e1a0003-5c3b-4f7e-9d2a-3a1b5c7d9e01';
 
 const $ = id => document.getElementById(id);
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
 let device = null;
-let ch = null;
+let stateCh = null;
+let infoCh = null;
 let state = null;      // last state from the controller
+let info = null;       // last config/stats from the controller
 let stateAt = 0;       // performance.now() when state arrived, for local countdown
+let connected = false;
+let adminOpen = false;
+let pendingAuth = false;
 let pulsePref = localStorage.getItem('pulsePref') === '1';
 const editing = new Set();  // settings the user is mid-edit on; don't overwrite from notify
 
 // ---------- Secure-context check ----------
 if (!window.isSecureContext) {
-  showNote('Web Bluetooth needs a secure page. Open this over https:// (e.g. GitHub Pages) or http://localhost — not file:// or a LAN IP.');
+  showNote('Web Bluetooth needs a secure page. Open this over https:// (e.g. GitHub Pages) or http://localhost, not file:// or a LAN IP.');
 } else if (!navigator.bluetooth) {
   showNote('Web Bluetooth is not available in this browser. Use Chrome on Android with Bluetooth and Location turned on.');
 }
@@ -147,9 +283,14 @@ function enqueue(op) {
 }
 
 function send(cmd) {
-  if (!ch) return Promise.resolve();
-  return enqueue(() => ch.writeValueWithResponse(enc.encode(cmd)))
+  if (!stateCh) return Promise.resolve();
+  return enqueue(() => stateCh.writeValueWithResponse(enc.encode(cmd)))
     .catch(e => log('Send failed: ' + e.message));
+}
+
+function readInfo() {
+  if (!infoCh) return Promise.resolve();
+  return enqueue(() => infoCh.readValue()).then(applyInfo).catch(e => log('Read failed: ' + e.message));
 }
 
 // ---------- Connection ----------
@@ -162,7 +303,7 @@ async function connect() {
   try {
     if (!device) {
       device = await navigator.bluetooth.requestDevice({
-        filters: [{ services: [SERVICE_UUID] }, { name: 'Scout-Mister' }],
+        filters: [{ services: [SERVICE_UUID] }],
         optionalServices: [SERVICE_UUID]
       });
       device.addEventListener('gattserverdisconnected', onDisconnected);
@@ -170,27 +311,35 @@ async function connect() {
     setConn('connecting');
     const server = await device.gatt.connect();
     const service = await server.getPrimaryService(SERVICE_UUID);
-    ch = await service.getCharacteristic(CHAR_UUID);
-    ch.addEventListener('characteristicvaluechanged', onNotify);
-    await enqueue(() => ch.startNotifications());
-    const v = await enqueue(() => ch.readValue());
-    applyState(v);
+    stateCh = await service.getCharacteristic(STATE_CHAR_UUID);
+    infoCh = await service.getCharacteristic(INFO_CHAR_UUID);
+    stateCh.addEventListener('characteristicvaluechanged', onStateNotify);
+    infoCh.addEventListener('characteristicvaluechanged', onInfoNotify);
+    await enqueue(() => stateCh.startNotifications());
+    await enqueue(() => infoCh.startNotifications());
+
+    // Each connection starts locked; replay the saved PIN so reconnects are seamless
+    const savedPin = localStorage.getItem('pin');
+    if (savedPin) { pendingAuth = true; await send('AUTH:' + savedPin); }
+
+    applyState(await enqueue(() => stateCh.readValue()));
+    await readInfo();
     setConn('connected');
     log('');
   } catch (e) {
-    ch = null;
-    if (e.name === 'NotFoundError') { setConn(device ? 'lost' : 'off'); return; }  // chooser cancelled
-    log(e.message);
+    stateCh = infoCh = null;
+    if (e.name !== 'NotFoundError') log(e.message);  // NotFoundError = chooser cancelled
     setConn(device ? 'lost' : 'off');
   }
 }
 
 function onDisconnected() {
-  ch = null;
+  stateCh = infoCh = null;
   setConn('lost');
 }
 
 function setConn(s) {
+  connected = s === 'connected';
   const badge = $('badge'), btn = $('connectBtn');
   badge.className = 'badge ' + (s === 'off' ? '' : s);
   btn.className = 'btn';
@@ -211,28 +360,65 @@ function setConn(s) {
     badge.textContent = 'Disconnected';
     btn.textContent = 'Connect';
   }
-  $('controls').classList.toggle('disabled', s !== 'connected');
+  updateVisibility();
+}
+
+function isLocked() { return !!(state && state.l); }
+
+function updateVisibility() {
+  const locked = connected && isLocked();
+  $('lockCard').hidden = !locked;
+  $('adminBtn').disabled = !connected || locked;
+  if (locked || !connected) adminOpen = adminOpen && connected && !locked;
+  $('adminBtn').classList.toggle('active', adminOpen);
+  $('admin').hidden = !adminOpen;
+  $('controls').hidden = adminOpen;
+  $('controls').classList.toggle('disabled', !connected || locked);
+  $('admin').classList.toggle('disabled', !connected || locked);
 }
 
 // ---------- State ----------
-function onNotify(e) { applyState(e.target.value); }
+function onStateNotify(e) { applyState(e.target.value); }
+function onInfoNotify(e) { applyInfo(e.target.value); }
+
+function parse(dataView) {
+  try { return JSON.parse(dec.decode(dataView)); }
+  catch (e) { log('Bad data from controller'); return null; }
+}
 
 function applyState(dataView) {
-  try {
-    state = JSON.parse(dec.decode(dataView));
-  } catch (e) {
-    log('Bad state from controller');
-    return;
-  }
+  const s = parse(dataView);
+  if (!s) return;
+  state = s;
   stateAt = performance.now();
   if (state.m === 'ON') pulsePref = false;
   if (state.m === 'PULSE') pulsePref = true;
   localStorage.setItem('pulsePref', pulsePref ? '1' : '0');
+
+  if (pendingAuth) {
+    pendingAuth = false;
+    if (state.l) {
+      localStorage.removeItem('pin');
+      $('pinMsg').textContent = 'Wrong PIN. Try again.';
+    } else {
+      $('pinMsg').textContent = '';
+      $('pinInput').value = '';
+    }
+  }
   render();
+}
+
+function applyInfo(dataView) {
+  const i = parse(dataView);
+  if (!i) return;
+  info = i;
+  renderInfo();
 }
 
 function render() {
   if (!state) return;
+  updateVisibility();
+
   const master = $('master');
   let cls = '', label = 'MIST OFF', sub = 'Tap to start ' + (pulsePref ? 'pulse' : 'continuous');
   if (state.m === 'BOOST') { cls = 'boost'; label = 'BOOST'; sub = 'Tap to stop'; }
@@ -246,16 +432,60 @@ function render() {
   $('phaseLabel').textContent = state.m === 'BOOST' ? 'Boost' : state.m === 'PULSE' ? (state.p ? 'Spray' : 'Pause') : 'Phase';
   $('pulseToggle').checked = pulsePref;
 
-  document.querySelectorAll('.setting').forEach(el => {
-    if (!editing.has(el.dataset.key)) setSettingUI(el, state[el.dataset.key]);
-  });
+  const used = Math.max(0, state.w || 0);
+  const tank = $('tank');
+  tank.className = 'tank' + (used >= 100 ? ' empty' : used >= 80 ? ' warn' : '');
+  $('tankFill').style.width = Math.max(0, 100 - used) + '%';
+  $('tankText').textContent = used >= 100 ? 'Probably empty, refill' : (100 - used) + '% left';
+
+  syncSettings('state', state);
   tick();
+}
+
+function renderInfo() {
+  if (!info) return;
+  $('title').textContent = info.n || 'Scout Mister';
+  $('iName').textContent = info.n;
+  $('iVer').textContent = 'v' + info.v;
+  $('iUp').textContent = fmtDuration(info.up);
+  $('iRssi').textContent = info.rssi ? info.rssi + ' dBm (' + signalWord(info.rssi) + ')' : '--';
+  $('boostBtn').textContent = info.bl + 's BOOST';
+  document.querySelectorAll('#btnSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === info.bt));
+
+  const usedL = info.ts / 3600 * info.nz * info.lph;
+  const flowLph = info.nz * info.lph;
+  $('iTankUsed').textContent = usedL.toFixed(1) + ' / ' + info.tk + ' L';
+  $('iTankTime').textContent = fmtDuration(info.ts);
+  $('iTankLife').textContent = flowLph > 0 ? fmtDuration(info.tk / flowLph * 3600) + ' of spray' : '--';
+  $('iTotal').textContent = (info.tt / 3600).toFixed(1) + ' h';
+  $('pinStatus').textContent = info.pin ? 'PIN is set. Phones must unlock before controlling the pump.' : 'No PIN. Anyone nearby can control the pump.';
+  $('clearPinBtn').disabled = !info.pin;
+
+  syncSettings('info', info);
+}
+
+function syncSettings(src, data) {
+  document.querySelectorAll('.setting[data-src="' + src + '"]').forEach(el => {
+    if (!editing.has(el.dataset.key)) setSettingUI(el, data[el.dataset.key]);
+  });
+}
+
+function signalWord(rssi) {
+  return rssi >= -60 ? 'strong' : rssi >= -75 ? 'good' : rssi >= -85 ? 'fair' : 'weak';
 }
 
 function fmt(sec) {
   if (sec == null || sec < 0) return '--:--';
   sec = Math.max(0, Math.round(sec));
   return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+}
+
+function fmtDuration(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  if (h) return h + 'h ' + m + 'm';
+  if (m) return m + 'm ' + s + 's';
+  return s + 's';
 }
 
 function tick() {
@@ -266,7 +496,10 @@ function tick() {
 }
 setInterval(tick, 250);
 
-// ---------- Controls ----------
+// Refresh uptime / signal / live water stats while the admin page is open
+setInterval(() => { if (adminOpen && connected) readInfo(); }, 5000);
+
+// ---------- Main controls ----------
 $('master').addEventListener('click', () => {
   if (!state || state.m === 'OFF') send(pulsePref ? 'PULSE' : 'ON');
   else send('OFF');
@@ -284,7 +517,13 @@ $('pulseToggle').addEventListener('change', e => {
 function setSettingUI(el, value) {
   if (value == null) return;
   el.querySelector('input').value = value;
-  el.querySelector('output').textContent = value + ' ' + el.dataset.unit;
+  showSettingValue(el, value);
+}
+
+function showSettingValue(el, value) {
+  const step = el.querySelector('input').step;
+  const text = step.includes('.') ? Number(value).toFixed(1) : value;
+  el.querySelector('output').textContent = (text + ' ' + el.dataset.unit).trim();
 }
 
 // Debounce per setting so dragging a slider sends one write, not dozens
@@ -295,23 +534,93 @@ function scheduleSetting(el) {
   clearTimeout(sendTimers[key]);
   sendTimers[key] = setTimeout(() => {
     const value = el.querySelector('input').value;
-    send(el.dataset.cmd + ':' + value).finally(() => editing.delete(key));
+    send(el.dataset.cmd + ':' + value).finally(() => {
+      editing.delete(key);
+      if (el.dataset.src === 'info') readInfo();
+    });
   }, 300);
 }
 
-document.querySelectorAll('.setting').forEach(el => {
+document.querySelectorAll('.setting[data-cmd]').forEach(el => {
   const range = el.querySelector('input');
   range.addEventListener('input', () => {
-    el.querySelector('output').textContent = range.value + ' ' + el.dataset.unit;
+    showSettingValue(el, range.value);
     scheduleSetting(el);
   });
   el.querySelectorAll('button[data-step]').forEach(b => b.addEventListener('click', () => {
     const step = Number(b.dataset.step);
     const v = Math.min(Number(range.max), Math.max(Number(range.min), Number(range.value) + step));
     range.value = v;
-    el.querySelector('output').textContent = v + ' ' + el.dataset.unit;
+    showSettingValue(el, range.value);
     scheduleSetting(el);
   }));
+});
+
+// ---------- PIN unlock ----------
+$('unlockBtn').addEventListener('click', () => {
+  const p = $('pinInput').value.trim();
+  if (!p) return;
+  localStorage.setItem('pin', p);
+  pendingAuth = true;
+  $('pinMsg').textContent = 'Checking…';
+  send('AUTH:' + p);
+});
+$('pinInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('unlockBtn').click(); });
+
+// ---------- Admin page ----------
+$('adminBtn').addEventListener('click', () => {
+  adminOpen = !adminOpen;
+  updateVisibility();
+  if (adminOpen) readInfo();
+});
+
+$('refreshBtn').addEventListener('click', readInfo);
+
+$('rebootBtn').addEventListener('click', () => {
+  if (confirm('Reboot the controller? The pump will stop and the phone will disconnect.')) send('REBOOT');
+});
+
+$('nameBtn').addEventListener('click', () => {
+  const n = $('nameInput').value.trim();
+  if (!/^[A-Za-z0-9 _-]{1,20}$/.test(n)) { log('Name must be 1-20 letters, numbers, space, - or _'); return; }
+  send('NAME:' + n).then(readInfo).then(() => {
+    $('nameInput').value = '';
+    log('Name saved. Reboot the controller to apply it.');
+  });
+});
+
+document.querySelectorAll('#btnSeg button').forEach(b => b.addEventListener('click', () => {
+  send('BTN:' + b.dataset.v).then(readInfo);
+}));
+
+$('refillBtn').addEventListener('click', () => send('REFILL').then(readInfo));
+
+$('resetStatsBtn').addEventListener('click', () => {
+  if (confirm('Reset total pump run hours to zero?')) send('RESETSTATS').then(readInfo);
+});
+
+$('setPinBtn').addEventListener('click', () => {
+  const p = $('newPin').value.trim();
+  if (!/^\d{4,8}$/.test(p)) { log('PIN must be 4-8 digits'); return; }
+  send('SETPIN:' + p).then(readInfo).then(() => {
+    localStorage.setItem('pin', p);
+    $('newPin').value = '';
+    log('PIN set. This phone will unlock automatically.');
+  });
+});
+
+$('clearPinBtn').addEventListener('click', () => {
+  if (!confirm('Remove the PIN? Anyone nearby will be able to control the pump.')) return;
+  send('SETPIN:').then(readInfo).then(() => {
+    localStorage.removeItem('pin');
+    log('PIN removed.');
+  });
+});
+
+$('defaultsBtn').addEventListener('click', () => {
+  if (confirm('Restore default timings and water settings?')) {
+    send('DEFAULTS').then(() => enqueue(() => stateCh.readValue()).then(applyState)).then(readInfo);
+  }
 });
 
 function log(msg) { $('log').textContent = msg; }
