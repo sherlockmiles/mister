@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0f14">
-<title>Scout Mister</title>
+<title>Super Scout Sprayer</title>
 <style>
   :root {
     --bg: #0b0f14; --card: #151c25; --line: #263241; --text: #f5f7fa; --muted: #9aa8b8;
@@ -18,7 +18,7 @@
     max-width: 520px; margin-inline: auto;
   }
   header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-  h1 { font-size: 1.5rem; margin: 0; letter-spacing: .02em; flex: 1; }
+  h1 { font-size: 1.25rem; margin: 0; letter-spacing: .02em; flex: 1; line-height: 1.15; }
   h2 { font-size: 1rem; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   .badge { padding: 6px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: #374151; }
   .badge.connected { background: var(--green); color: #04140e; }
@@ -100,7 +100,7 @@
 <div id="secureNote" class="banner" hidden></div>
 
 <header>
-  <h1 id="title">Scout Mister</h1>
+  <h1 id="title">Super Scout Sprayer</h1>
   <span id="badge" class="badge">Disconnected</span>
   <button id="adminBtn" class="icon-btn" aria-label="Settings" disabled>&#9881;</button>
 </header>
@@ -444,7 +444,6 @@ function render() {
 
 function renderInfo() {
   if (!info) return;
-  $('title').textContent = info.n || 'Scout Mister';
   $('iName').textContent = info.n;
   $('iVer').textContent = 'v' + info.v;
   $('iUp').textContent = fmtDuration(info.up);
